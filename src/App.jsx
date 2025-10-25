@@ -1,0 +1,58 @@
+import { Toaster } from "@/components/ui/toaster";
+import { Toaster as Sonner } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import Index from "./pages/Index";
+import Dashboard from "./pages/Dashboard";
+import CampaignGenerator from "./pages/CampaignGenerator";
+import Chatbot from "./pages/Chatbot";
+import LeadScorer from "./pages/LeadScorer";
+import ContentRecommender from "./pages/ContentRecommender";
+import SentimentTracker from "./pages/SentimentTracker";
+import Auth from "./pages/Auth";
+import NotFound from "./pages/NotFound";
+
+const queryClient = new QueryClient();
+
+const ProtectedRoute = ({ children }) => {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const authStatus = localStorage.getItem("clids_auth");
+    setIsAuthenticated(authStatus === "true");
+    setLoading(false);
+  }, []);
+
+  if (loading) {
+    return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
+  }
+
+  return isAuthenticated ? children : <Navigate to="/auth" replace />;
+};
+
+const App = () => (
+  <QueryClientProvider client={queryClient}>
+    <TooltipProvider>
+      <Toaster />
+      <Sonner />
+      <BrowserRouter>
+        <Routes>
+          <Route path="/auth" element={<Auth />} />
+          <Route path="/" element={<ProtectedRoute><Index /></ProtectedRoute>} />
+          <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+          <Route path="/campaign-generator" element={<ProtectedRoute><CampaignGenerator /></ProtectedRoute>} />
+          <Route path="/chatbot" element={<ProtectedRoute><Chatbot /></ProtectedRoute>} />
+          <Route path="/lead-scorer" element={<ProtectedRoute><LeadScorer /></ProtectedRoute>} />
+          <Route path="/content-recommender" element={<ProtectedRoute><ContentRecommender /></ProtectedRoute>} />
+          <Route path="/sentiment-tracker" element={<ProtectedRoute><SentimentTracker /></ProtectedRoute>} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </BrowserRouter>
+    </TooltipProvider>
+  </QueryClientProvider>
+);
+
+export default App;
